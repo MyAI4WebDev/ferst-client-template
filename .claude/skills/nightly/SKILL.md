@@ -40,7 +40,7 @@ may already be current. When it isn't, bringing it current is your job.
   (`git reset --hard && git clean -fd`), open an `update-failed` issue with the error (or
   add it to the open one), and handle that issue as section 2 says.
 - If nothing needed updating and no issues are open, stop there: no build, and a one-line
-  report (section 5).
+  report (section 6).
 
 ## 2. Then the issues, oldest first, by kind
 
@@ -118,7 +118,28 @@ carries on with whatever is still open.
 - Leave test content behind: a test post, page or picture is named `test-…` and deleted when
   you're done (CLAUDE.md, "Testing").
 
-## 5. Report
+## 5. Label the release PR
+
+Last thing in every run that pushed to `dev` or found a release PR open: tell whoever releases
+it what kind of release it is, so they know whether it needs a careful look.
+- **No release PR open, but `dev` has something `main` doesn't** (for example tonight's update):
+  open one (commands below), titled `Release: Ferst update` when it's only an update.
+- **Read what it would change:** `git fetch origin main dev && git diff --name-only origin/main...origin/dev`.
+  The three dots matter: live edits that reached `main` from the content editor aren't in that
+  list, so a busy news week never counts as a change to check.
+- **Give it exactly one of these labels** (it replaces whatever release label it had):
+  - `release: blocked`: an open `sync-conflict` or `update-failed` issue, or the PR's `build` or
+    `guard` check failed. Say which in the PR description.
+  - `release: update only`: every changed file is one of `ferst-template.json`'s `ownedPaths`
+    (`.claude/**` covers everything under `.claude/`) or `package-lock.json`, and the checks
+    passed. Nothing of the site's own content changes.
+  - `release: needs a look`: anything else, which means the site's own pages, posts, pictures
+    or settings change. Its description lists each request in plain words (`Refs #<n>` lines
+    stay).
+- `dev` being behind `main` is normal on a busy site and is no reason to block: releasing brings
+  the live edits in first and checks again before anything goes live.
+
+## 6. Report
 
 End with one short line per issue: done (and where to see it), or left open (and why). Then the ferst-core and template versions now on `dev`.
 
@@ -144,3 +165,7 @@ End with one short line per issue: done (and where to see it), or left open (and
 - Add a request to the open release PR: `gh api -X PATCH repos/<repo>/pulls/<pr> -F body=@pr.md`
   (the whole description, with the new `Refs #<n>` line added).
 - Whether a PR was merged: `gh api repos/<repo>/pulls/<pr> --jq .merged`
+- A commit's checks: `gh api repos/<repo>/commits/<sha>/check-runs --jq '.check_runs[] | "\(.name) \(.conclusion)"'`
+  (the release PR's head commit: `gh api repos/<repo>/pulls/<pr> --jq .head.sha`)
+- Label the release PR (creates the labels the first time; the `PUT` replaces its labels):
+  `for l in "release: update only:2e7d6b" "release: needs a look:d4a72c" "release: blocked:b60205"; do gh api repos/<repo>/labels -f name="${l%:*}" -f color="${l##*:}" 2>/dev/null; done; gh api -X PUT repos/<repo>/issues/<pr>/labels -f 'labels[]=release: update only'`
