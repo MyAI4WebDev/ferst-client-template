@@ -245,6 +245,10 @@ repo for this: issues are what the core team reads.
 (A site may carry one pre-existing bespoke `.astro` route, e.g. `src/pages/cookie-policy.astro`
 — a legacy one-off. Do not add more like it.)
 
+`functions/` holds the site's Cloudflare Pages Functions: `/ferst-api/*`, the same-origin
+proxy to Ferst's members service (sign-in and members-only pages). It's template-owned and
+`npm run update` keeps it current, so never edit it or add functions of your own.
+
 ## Testing — do NOT add tests to this repo
 This repo is **data on top of a released, already-tested engine**, so it needs no test
 suite of its own and you must **not create one**:
