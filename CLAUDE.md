@@ -150,7 +150,9 @@ Leave it alone.
   green, so the person who asked sees it on the test copy at once.
 - **Make sure a release PR is open** (`dev` into `main`): open one if there isn't, and if
   there is, add the request to its description. The core team reviews and merges it, and that's
-  the check before the live site. Never merge it yourself.
+  the check before the live site. Never merge it yourself. Label it as the nightly skill says
+  (`release: update only`, `release: needs a look` or `release: blocked`), so whoever releases
+  it knows how careful a look it needs.
 - **Comment on the issue** in plain words, as the Ferst team: what you've done, where to see it
   on the test copy (the dev address and the page), and that it goes live with the next release.
   Then **close the issue**. The person who asked reads your comment in the portal's Requests tab, so no PR links, no tooling,
