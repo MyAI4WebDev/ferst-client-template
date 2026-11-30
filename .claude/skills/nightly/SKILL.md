@@ -65,7 +65,15 @@ open a `core-request`, check that one about the same problem isn't already open.
    open one if there isn't, and if there is, add this request to its description. A person
    reviews and merges it, and that's the check before the live site. Comment on the issue as
    CLAUDE.md says (where to see it on the test copy, in plain words, no PR link, nothing about
-   how it was done), and close the issue.
+   how it was done), and close the issue. Close it only once its work is on `dev`: the
+   portal reads a closed request as "On the test copy", and `Fixes #n` won't close it for you
+   (that acts only on merges into `main`).
+   - A request that was **closed and is open again** means the person asked for more in the
+     portal. Read the newest comments, do the extra work on `dev` (on a branch, name it
+     `request-<n>-2`, then `-3`, …), add it to the release PR again, comment, and close it
+     once the work is on `dev`.
+   - **Declined, or a duplicate:** comment why, then close it as not planned (below), so the
+     portal never shows it as live.
    - A request to **publish a post**, or to **tidy a post's formatting**, follows CLAUDE.md's
      "A post to publish" and "Tidying a post's formatting": one post a day, their words kept
      exactly, and a kind word that they can publish posts themselves in the content editor.
@@ -82,7 +90,9 @@ open a `core-request`, check that one about the same problem isn't already open.
      draft an existing page: that's the owner's switch on the Pages tab.
 
 **Unclear, or not possible with the blocks?** Comment your question or the closest option,
-leave the issue open, and move on (CLAUDE.md). Never write code to fill a gap.
+add the label `waiting-for-client` to a `client-request` (below), leave the issue open, and move
+on (CLAUDE.md). The portal takes the label off when the person answers. Never write code to fill
+a gap.
 
 `core-request` and `sync-conflict` issues are the core team's to answer. Only read their replies, and act on a
 task they give you.
@@ -123,6 +133,9 @@ End with one short line per issue: done (and where to see it), or left open (and
 - Open an issue with a label:
   `gh api repos/<repo>/issues -f title="Update failed" -F body=@issue.md -f 'labels[]=update-failed'`
 - Close: `gh api -X PATCH repos/<repo>/issues/<n> -f state=closed`
+- Close as not planned: `gh api -X PATCH repos/<repo>/issues/<n> -f state=closed -f state_reason=not_planned`
+- Waiting for the person's answer (creates the label the first time):
+  `gh api repos/<repo>/labels -f name=waiting-for-client -f color=d4a72c 2>/dev/null; gh api repos/<repo>/issues/<n>/labels -f 'labels[]=waiting-for-client'`
 - Open PRs: `gh api "repos/<repo>/pulls?state=open"`
 - The open release PR, if any: `gh api "repos/<repo>/pulls?state=open&base=main"`
 - Open the release PR:
