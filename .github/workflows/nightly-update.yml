@@ -54,7 +54,8 @@ jobs:
           template_latest=$(git show FETCH_HEAD:ferst-template.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).templateVersion")
           template_here=$(node -p "require('./ferst-template.json').templateVersion")
           core_latest=$(npm view ferst-core version)
-          core_here=$(node -p "(require('./package-lock.json').packages['node_modules/ferst-core'] || {}).version || ''")
+          # A site made from the template has no package-lock.json until its first update makes one.
+          core_here=$(node -p "try { (require('./package-lock.json').packages['node_modules/ferst-core'] || {}).version || '' } catch { '' }")
           echo "template: $template_here -> $template_latest; ferst-core: $core_here -> $core_latest"
           echo "core=$core_latest" >> "$GITHUB_OUTPUT"
           echo "template=$template_latest" >> "$GITHUB_OUTPUT"
@@ -69,11 +70,13 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         with:
           node-version: 20
-          cache: npm
+          # npm's cache needs a lockfile, which a new site hasn't got yet.
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
 
       - name: Install
         if: steps.check.outputs.changed == 'true'
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
       - name: Update (template files, latest engine, then build + check:thin)
         if: steps.check.outputs.changed == 'true'
