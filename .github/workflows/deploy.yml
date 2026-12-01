@@ -11,6 +11,13 @@ on:
     branches: [main, dev]   # enabled environments — add a branch to deploy it
   workflow_dispatch:
 
+# One deploy of a branch at a time. A new site gets several pushes at once while it's set up; they
+# now take turns, and a waiting deploy is replaced by a newer one, so the newest commit is what
+# goes live (2026-12-01: five at once all failed together in a Cloudflare outage).
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -46,9 +53,18 @@ jobs:
           slug=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' | cut -c1-58 | sed -E 's/-+$//')
           echo "name=${slug:-site}" >> "$GITHUB_OUTPUT"
       - name: Deploy to Cloudflare Pages
+        # Tried up to three times: Cloudflare sometimes refuses an upload for a few minutes
+        # ("Failed to publish your Function. Unknown internal error"), and its advice is to retry.
         if: env.HAS_CF == 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=${{ steps.proj.outputs.name }} --branch=${{ github.ref_name }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ steps.proj.outputs.name }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          for wait in 0 60 180; do
+            if [ "$wait" -gt 0 ]; then echo "Cloudflare refused the deploy; trying again in ${wait}s."; sleep "$wait"; fi
+            if npx --yes wrangler@4.86.0 pages deploy dist --project-name="$PROJECT" --branch="$BRANCH"; then exit 0; fi
+          done
+          echo "::error::Cloudflare refused the deploy three times. Check https://www.cloudflarestatus.com, then run this workflow again."
+          exit 1
