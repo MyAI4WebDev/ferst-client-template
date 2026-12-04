@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 // The Pages Function ships to every site (functions/ is template-owned); these steps drive it
 // with sample requests and a stand-in for the members service: no network, no browser.
-import { membersRequest, onRequest } from '../../functions/ferst-api/[[path]].ts';
+import { membersRequest, onRequest, platformOf } from '../../functions/ferst-api/[[path]].ts';
 
 const { Given, When, Then, Before } = createBdd();
 
@@ -11,8 +11,11 @@ let sentUrl = '';
 let sentInit: RequestInit = {};
 let answer: Response | null = null;
 let serviceAnswer: Response = new Response(null, { status: 204 });
+/** The CMS config the site's build wrote, served by the stand-in for the site's own files. */
+let siteConfig: string | null = null;
 
 Before(() => {
+  siteConfig = null;
   sent = {};
   sentUrl = '';
   sentInit = {};
@@ -28,7 +31,13 @@ async function ask(host: string, method: string, path: string) {
     headers: sent,
     ...(method === 'GET' || method === 'HEAD' ? {} : { body: '{}', duplex: 'half' }),
   } as RequestInit);
-  ({ url: sentUrl, init: sentInit } = membersRequest(request, {}));
+  const env = siteConfig === null ? {} : {
+    ASSETS: { fetch: async (u: Request | string) => {
+      expect(new URL(typeof u === 'string' ? u : u.url).pathname).toBe('/admin/config.yml');
+      return new Response(siteConfig, { status: 200 });
+    } },
+  };
+  ({ url: sentUrl, init: sentInit } = membersRequest(request, {}, siteConfig === null ? null : platformOf(siteConfig)));
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (url: string, init: RequestInit) => {
     expect(url).toBe(sentUrl);
@@ -36,11 +45,20 @@ async function ask(host: string, method: string, path: string) {
     return serviceAnswer;
   }) as typeof fetch;
   try {
-    answer = await onRequest({ request, env: {} });
+    answer = await onRequest({ request, env });
   } finally {
     globalThis.fetch = realFetch;
   }
 }
+
+Given("the site's platform is {string}", async ({}, base: string) => {
+  siteConfig = `backend:
+  name: github
+  repo: MyAI4WebDev/parish
+  base_url: ${base}
+  api_root: ${base}/git
+`;
+});
 
 Given("the visitor's address is {string}", async ({}, ip: string) => {
   sent['CF-Connecting-IP'] = ip;

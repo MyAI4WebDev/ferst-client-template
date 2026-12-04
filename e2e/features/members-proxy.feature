@@ -8,23 +8,43 @@ Feature: The site passes its members' requests to Ferst, on its own address
   I want my sign-in to stay on that site's own address
   so that my session is the site's, and no other site can use it
 
-  Scenario: The live site talks to the production service
-    When the site "www.example.org" is asked for "/ferst-api/members/me?x=1"
+  # Which members service: the one of the platform the site belongs to, as its own build says
+  # (the CMS's `base_url` in /admin/config.yml, written from ferst-site.json's gitBase). A site on
+  # the production platform keeps its test copies there too (2026-12-04: Cindara's test copy was
+  # sent to the dev service, which doesn't know it).
+  Scenario Outline: A site on the production platform talks to the production service, test copies too
+    Given the site's platform is "https://signin.ferst.co.uk"
+    When the site "<host>" is asked for "/ferst-api/members/me?x=1"
     Then the request goes to "https://members.ferst.co.uk/members/me?x=1"
 
-  Scenario Outline: Test copies and previews talk to the dev service
+    Examples:
+      | host                      |
+      | www.example.org           |
+      | parish.pages.dev          |
+      | dev.parish.pages.dev      |
+      | stage.parish.pages.dev    |
+      | 1a2b3c4d.parish.pages.dev |
+
+  Scenario Outline: A site on the dev platform talks to the dev service, live address too
+    Given the site's platform is "https://signin-dev.ferst.co.uk"
     When the site "<host>" is asked for "/ferst-api/members/me"
     Then the request goes to "https://members-dev.ferst.co.uk/members/me"
 
     Examples:
-      | host                    |
-      | dev.parish.pages.dev    |
-      | stage.parish.pages.dev  |
-      | 1a2b3c4d.parish.pages.dev |
+      | host                   |
+      | trial.pages.dev        |
+      | dev.trial.pages.dev    |
 
-  Scenario: A site's own pages.dev address is the live site
-    When the site "parish.pages.dev" is asked for "/ferst-api/members/me"
-    Then the request goes to "https://members.ferst.co.uk/members/me"
+  Scenario Outline: Without its platform to go by, test copies and previews talk to the dev service
+    When the site "<host>" is asked for "/ferst-api/members/me"
+    Then the request goes to "<service>"
+
+    Examples:
+      | host                      | service                                      |
+      | www.example.org           | https://members.ferst.co.uk/members/me      |
+      | parish.pages.dev          | https://members.ferst.co.uk/members/me      |
+      | dev.parish.pages.dev      | https://members-dev.ferst.co.uk/members/me  |
+      | 1a2b3c4d.parish.pages.dev | https://members-dev.ferst.co.uk/members/me  |
 
   Scenario: The service is told which site is asking, and who the visitor is
     Given the visitor's address is "203.0.113.7"
