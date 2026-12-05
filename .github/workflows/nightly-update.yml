@@ -118,6 +118,19 @@ jobs:
             echo "No deploy.yml: this site deploys some other way."
           fi
 
+      # The release (a PR from dev into main) waits on `build` and `guard` for dev's newest commit.
+      # GitHub holds the pull_request run this push starts (it's github-actions[bot]'s, so it waits
+      # for someone to approve it), but runs a dispatch: start the checks on dev ourselves, release
+      # steps included (unit.yml).
+      - name: Run the release checks on the new commit
+        if: steps.push.outputs.pushed == 'true'
+        run: |
+          if [ -f .github/workflows/unit.yml ]; then
+            gh workflow run unit.yml --ref dev
+          else
+            echo "No unit.yml: no checks to start."
+          fi
+
       - name: Note it on open core-update issues
         if: steps.push.outputs.pushed == 'true'
         env:
