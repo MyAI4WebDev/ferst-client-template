@@ -142,6 +142,15 @@ labelled `client-request`:
   from the engine's blocks in the site's style, add it to the menu and the footer under its
   name, and publish it or add it as a draft **as the issue says** (it says which, from the
   plan's allowance; see "Published pages and drafts" below).
+- **`module-setup`:** the organisation's owner chose this site for a module that puts pages on
+  it (Members, or a community). The issue says what comes with the module by itself (pages the
+  engine adds at build, such as `/account` or `/community/<path>/`: check them on the test copy,
+  don't build them), what to place with the module's blocks (it gives each block), and the
+  owner's own words. For a community, those words say what it's for and what people should be
+  able to do: build its page around them. **For each thing they describe that the engine can't
+  do yet** (a block, a feature, a kind of page), open a `core-request` (below), link it in a
+  comment on the request, and tell them in plain words what will come later. Do the rest now,
+  then close the request as usual: what waits on a `core-request` comes back as its own request.
 
 The issue body ends with a hidden `<!-- ferst: … -->` block saying who asked and about what.
 Leave it alone.
