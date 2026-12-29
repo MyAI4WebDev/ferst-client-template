@@ -67,7 +67,12 @@ open a `core-request`, check that one about the same problem isn't already open.
    CLAUDE.md says (where to see it on the test copy, in plain words, no PR link, nothing about
    how it was done), and close the issue. Close it only once its work is on `dev`: the
    portal reads a closed request as "On the test copy", and `Fixes #n` won't close it for you
-   (that acts only on merges into `main`).
+   (that acts only on merges into `main`). And close it **before the release that carries it is
+   merged**: the portal calls a request "Live" only when it was closed at or before the latest
+   release's merge, so one closed after that release reads "On the test copy" until the next.
+   - A request whose work is **already on `dev`** when you reach it (an engine update or an
+     earlier change already did it): check it on the test copy, comment, and close it in this
+     run. Don't leave it open until a release.
    - A request that was **closed and is open again** means the person asked for more in the
      portal. Read the newest comments, do the extra work on `dev` (on a branch, name it
      `request-<n>-2`, then `-3`, …), add it to the release PR again, comment, and close it
@@ -122,6 +127,12 @@ carries on with whatever is still open.
 
 Last thing in every run that pushed to `dev` or found a release PR open: tell whoever releases
 it what kind of release it is, so they know whether it needs a careful look.
+- **First, nothing done may still be open.** List the open `client-request` issues
+  (`gh api "repos/<repo>/issues?labels=client-request&state=open"`). Any whose work is on `dev`
+  (and so in this release) gets its comment and is closed now, before anyone can merge the
+  release; otherwise the portal shows it "On the test copy" after it has gone live. Only a
+  request still being worked, or waiting for a person (`waiting-for-client`, or a
+  `core-request` it waits on), stays open.
 - **No release PR open, but `dev` has something `main` doesn't** (for example tonight's update):
   open one (commands below), titled `Release: Ferst update` when it's only an update.
 - **Read what it would change:** `git fetch origin main dev && git diff --name-only origin/main...origin/dev`.

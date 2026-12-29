@@ -170,8 +170,10 @@ Leave it alone.
 - **The portal reads a request's status from its issue, so close it at the right moment.**
   Close it yourself once its work is on `dev` (pushed, or its branch merged into `dev`):
   GitHub won't, because `Fixes #n` only acts on merges into `main`. Never close a request
-  before its work is on `dev`. The portal shows a closed request as "On the test copy", and
-  as "Live" once the next release has merged.
+  before its work is on `dev`, and never leave one open once it is: close it before the
+  release PR that carries it is merged. The portal shows a closed request as "On the test
+  copy", and as "Live" only if it was closed at or before a release's merge, so a request
+  closed after its release reads "On the test copy" until the one after.
 - **A request that was closed and is open again** means the person asked for more on it in the
   portal. Read the newest comments, do the extra work on `dev` like any request (on a branch,
   name it `request-<n>-2`, then `-3`, …), add the request to the open release PR again, comment,
