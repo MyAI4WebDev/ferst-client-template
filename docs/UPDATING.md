@@ -20,6 +20,22 @@ The authoritative owned-path list is `ferst-template.json` `ownedPaths` (the har
 the manual example below is illustrative and may lag). The sections below explain what the
 command does under the hood, and the manual path if you ever need it.
 
+### A site in one folder of a larger repository
+
+A self-hosted site can be one folder of a bigger repository, such as a monorepo with your own
+backends (`repoRoot` in `ferst-site.json` names the folder). Run the update in that folder:
+
+```sh
+cd apps/site && npm install && npm run update
+```
+
+It takes the template's files by their paths in the template and writes them into the folder,
+and nothing outside the folder changes. It writes no workflows, since GitHub runs those only from
+the top of a repository, which is its owner's. So `update.yml` doesn't run for a site in a
+folder: its owner runs the update by hand (ferst-core 0.39.0 or later), reviews `git status`,
+commits to `dev`, and releases `dev` to the live branch as for any change. In an npm workspace,
+the engine is installed through the workspace and its lockfile stays the workspace's.
+
 ### By hand, or by the site's scheduled run
 
 Every site carries `.github/workflows/update.yml` (template-owned), a small caller. GitHub only
