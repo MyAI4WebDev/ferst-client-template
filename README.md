@@ -45,6 +45,7 @@ can never drift from the engine's schema).
 | `public/admin/index.html` | scaffold | Sveltia loader; `config.yml` is generated at build |
 | `.github/workflows/` | scaffold | `check:thin` guard + Cloudflare Pages deploy |
 | `ferst-template.json` | scaffold | **ownership manifest** — the paths the platform keeps in sync |
+| `docs/DEPLOY.md` | scaffold | how a self-hosted site publishes itself (managed sites don't need it) |
 | `src/content/pages/*.json` | **client** | one JSON file per page (`index.json` = home) |
 | `src/content/*Settings/index.json` | **client** | identity, theme, nav, footer, logos, posts, calendar, callout |
 | `src/content/posts/`, `public/uploads/` | **client** | blog + media (gitignored; authored via `/admin`) |
